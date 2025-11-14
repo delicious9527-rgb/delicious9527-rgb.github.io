@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跳动的爱心</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        love: {
+                            light: '#FF85A2',
+                            DEFAULT: '#FF4D6D',
+                            dark: '#C9184A'
+                        }
+                    },
+                    fontFamily: {
+                        romantic: ['Dancing Script', 'cursive', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .heart-beat {
+                animation: heartbeat 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+            }
+            .float {
+                animation: float 6s ease-in-out infinite;
+            }
+            .pulse-slow {
+                animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .love-particles {
+                position: absolute;
+                pointer-events: none;
+                z-index: 10;
+            }
+        }
+    </style>
+    
+    <style>
+        /* 爱心基础样式 */
+        .heart {
+            position: relative;
+            width: 100px;
+            height: 90px;
+            transform: rotate(-45deg);
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .heart:before,
+        .heart:after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: #FF4D6D;
+            border-radius: 50%;
+        }
+        
+        .heart:before {
+            top: -50px;
+            left: 0;
+        }
+        
+        .heart:after {
+            top: 0;
+            right: -50px;
+        }
+        
+        /* 爱心动画 */
+        @keyframes heartbeat {
+            0% { transform: rotate(-45deg) scale(1); }
+            14% { transform: rotate(-45deg) scale(1.1); }
+            28% { transform: rotate(-45deg) scale(1); }
+            42% { transform: rotate(-45deg) scale(1.1); }
+            70% { transform: rotate(-45deg) scale(1); }
+        }
+        
+        /* 浮动动画 */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(-45deg); }
+            50% { transform: translateY(-20px) rotate(-45deg); }
+            100% { transform: translateY(0px) rotate(-45deg); }
+        }
+        
+        /* 点击爱心时的缩放效果 */
+        .heart:active {
+            transform: rotate(-45deg) scale(1.2);
+        }
+        
+        /* 背景渐变动画 */
+        body {
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe6ec 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 粒子动画 */
+        @keyframes particle-fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 overflow-x-hidden relative">
+    <!-- 装饰性小爱心 -->
+    <div class="love-particles" style="top: 10%; left: 15%; width: 20px; height: 18px; animation: float 8s ease-in-out infinite 0.5s;"></div>
+    <div class="love-particles" style="top: 20%; right: 20%; width: 15px; height: 13px; animation: float 7s ease-in-out infinite 1s;"></div>
+    <div class="love-particles" style="bottom: 25%; left: 10%; width: 10px; height: 9px; animation: float 9s ease-in-out infinite 1.5s;"></div>
+    <div class="love-particles" style="bottom: 30%; right: 15%; width: 25px; height: 22px; animation: float 6s ease-in-out infinite 2s;"></div>
+
+    <div class="text-center mb-12 z-10">
+        <h1 class="font-romantic text-[clamp(2.5rem,8vw,5rem)] text-love-dark mb-4 text-shadow pulse-slow">爱的跳动</h1>
+        <p class="text-gray-600 text-lg md:text-xl max-w-md mx-auto">点击爱心，感受心跳的节奏</p>
+    </div>
+    
+    <!-- 主要爱心元素 -->
+    <div id="main-heart" class="heart heart-beat mb-10 z-10"></div>
+    
+    <!-- 互动控制区 -->
+    <div class="flex flex-col sm:flex-row gap-4 items-center justify-center w-full max-w-md z-10">
+        <button id="speed-up" class="bg-love hover:bg-love-dark text-white px-6 py-3 rounded-full transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+            <i class="fa fa-tachometer"></i> 加速跳动
+        </button>
+        <button id="change-color" class="bg-white border-2 border-love text-love hover:bg-love/5 px-6 py-3 rounded-full transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+            <i class="fa fa-paint-brush"></i> 改变颜色
+        </button>
+    </div>
+    
+    <!-- 点击计数显示 -->
+    <div class="mt-8 p-4 bg-white/80 backdrop-blur-sm rounded-full shadow-md z-10">
+        <p class="text-gray-700"><span id="click-count">0</span> 次心动</p>
+    </div>
+    
+    <!-- 情话显示区 -->
+    <div class="mt-12 max-w-lg bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg z-10">
+        <h2 class="font-romantic text-2xl text-love mb-4">爱的箴言</h2>
+        <p id="love-quote" class="text-gray-700 text-center italic">
+            爱是生命中最美丽的意外
+        </p>
+    </div>
+    
+    <footer class="mt-auto pt-12 pb-4 text-gray-500 text-sm z-10">
+        <p>用❤️制作 | 点击爱心散播爱意</p>
+    </footer>
+
+    <script>
+        // 爱心元素
+        const mainHeart = document.getElementById('main-heart');
+        const heartBefore = mainHeart.querySelector('before');
+        const heartAfter = mainHeart.querySelector('after');
+        
+        // 点击计数
+        let clickCount = 0;
+        const clickCountEl = document.getElementById('click-count');
+        
+        // 颜色数组
+        const heartColors = [
+            '#FF4D6D', // 粉色
+            '#E63946', // 红色
+            '#C1121F', // 深红色
+            '#FFB703', // 黄色
+            '#FB8500', // 橙色
+            '#8338EC', // 紫色
+            '#3A86FF', // 蓝色
+        ];
+        
+        // 情话数组
+        const loveQuotes = [
+            "爱是当你望向我时，所有星光都落到你眼里。",
+            "最好的爱情，是灵魂的相遇。",
+            "爱不是寻找一个完美的人，而是学会用完美的眼光，欣赏那个并不完美的人。",
+            "世界上最美好的事情，莫过于我爱你，你也恰好爱着我。",
+            "爱不需要言语，行动是最好的证明。",
+            "真正的爱情，是在能爱的时候懂得珍惜，在无法爱的时候懂得放手。",
+            "爱情不是轰轰烈烈的誓言，而是平平淡淡的陪伴。",
+            "你在时，你是一切；你不在时，一切是你。",
+            "爱情就像沙漏，心满了，脑子就空了。",
+            "爱，是理解的别名。"
+        ];
+        
+        // 点击爱心事件
+        mainHeart.addEventListener('click', () => {
+            // 增加点击计数
+            clickCount++;
+            clickCountEl.textContent = clickCount;
+            
+            // 随机显示一句情话
+            const randomQuote = loveQuotes[Math.floor(Math.random() * loveQuotes.length)];
+            document.getElementById('love-quote').textContent = randomQuote;
+            
+            // 创建点击时的爱心粒子
+            createLoveParticles(event.clientX, event.clientY);
+        });
+        
+        // 加速按钮
+        document.getElementById('speed-up').addEventListener('click', () => {
+            // 切换动画速度
+            mainHeart.classList.toggle('heart-beat');
+            setTimeout(() => {
+                mainHeart.classList.add('heart-beat');
+                // 临时改变动画速度
+                mainHeart.style.animation = 'heartbeat 0.6s infinite cubic-bezier(0.215, 0.61, 0.355, 1)';
+                
+                // 3秒后恢复正常速度
+                setTimeout(() => {
+                    mainHeart.style.animation = 'heartbeat 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1)';
+                }, 3000);
+            }, 100);
+        });
+        
+        // 改变颜色按钮
+        document.getElementById('change-color').addEventListener('click', () => {
+            const randomColor = heartColors[Math.floor(Math.random() * heartColors.length)];
+            // 应用新颜色
+            mainHeart.style.backgroundColor = randomColor;
+            
+            // 由于无法直接访问伪元素，我们使用样式表来更改它们的颜色
+            const style = document.createElement('style');
+            style.textContent = `
+                #main-heart:before,
+                #main-heart:after {
+                    background-color: ${randomColor} !important;
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // 3秒后移除样式，恢复默认
+            setTimeout(() => {
+                document.head.removeChild(style);
+                mainHeart.style.backgroundColor = '';
+            }, 3000);
+        });
+        
+        // 创建爱心粒子效果
+        function createLoveParticles(x, y) {
+            const particleCount = 8; // 每次点击创建8个粒子
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('heart', 'love-particles');
+                
+                // 随机大小
+                const size = Math.random() * 20 + 10;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size * 0.9}px`;
+                
+                // 随机颜色
+                const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+                particle.style.backgroundColor = color;
+                
+                // 创建样式元素来设置伪元素颜色
+                const style = document.createElement('style');
+                const particleId = `particle-${Date.now()}-${i}`;
+                particle.id = particleId;
+                style.textContent = `
+                    #${particleId}:before,
+                    #${particleId}:after {
+                        background-color: ${color} !important;
+                        width: ${size}px;
+                        height: ${size}px;
+                    }
+                    #${particleId}:before { top: -${size * 0.5}px; }
+                    #${particleId}:after { right: -${size * 0.5}px; }
+                `;
+                document.head.appendChild(style);
+                
+                // 定位在点击位置附近
+                particle.style.left = `${x - size/2}px`;
+                particle.style.top = `${y - size/2}px`;
+                
+                // 随机动画持续时间
+                const duration = Math.random() * 3 + 2;
+                
+                // 设置粒子动画
+                particle.style.animation = `particle-fall ${duration}s forwards`;
+                
+                // 添加到页面
+                document.body.appendChild(particle);
+                
+                // 动画结束后移除元素和样式
+                setTimeout(() => {
+                    document.body.removeChild(particle);
+                    document.head.removeChild(style);
+                }, duration * 1000);
+            }
+        }
+        
+        // 初始化装饰性爱心
+        document.querySelectorAll('.love-particles').forEach(particle => {
+            // 创建爱心形状
+            particle.classList.add('heart');
+            const size = particle.offsetWidth;
+            
+            // 设置颜色
+            const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+            particle.style.backgroundColor = color;
+            
+            // 创建样式元素来设置伪元素
+            const style = document.createElement('style');
+            const particleId = `decor-particle-${Math.random().toString(36).substr(2, 9)}`;
+            particle.id = particleId;
+            style.textContent = `
+                #${particleId}:before,
+                #${particleId}:after {
+                    background-color: ${color} !important;
+                    width: ${size}px;
+                    height: ${size}px;
+                }
+                #${particleId}:before { top: -${size * 0.5}px; }
+                #${particleId}:after { right: -${size * 0.5}px; }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
